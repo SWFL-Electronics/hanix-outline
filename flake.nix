@@ -7,7 +7,14 @@
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
-      image = "docker.getoutline.com/outlinewiki/outline@sha256:4583bb244dbb4464d8a632c75044d3b2f9fe44382b6a4b84d97995f473b823e4";
+      imageTag = "outlinewiki/outline:1.13.0";
+      imageArchive = pkgs.dockerTools.pullImage {
+        imageName = "outlinewiki/outline";
+        imageDigest = "sha256:4583bb244dbb4464d8a632c75044d3b2f9fe44382b6a4b84d97995f473b823e4";
+        sha256 = "sha256-2Blh+TcUAPDivAappEPli05EUbxiX223WVGlfJWRGW0=";
+        finalImageName = "outlinewiki/outline";
+        finalImageTag = "1.13.0";
+      };
       package = pkgs.writeShellApplication {
         name = "hanix-outline";
         text = ''
@@ -15,9 +22,12 @@
             echo "usage: hanix-outline ENV_FILE DATA_DIRECTORY" >&2
             exit 2
           fi
+          if ! ${pkgs.docker}/bin/docker image inspect ${imageTag} >/dev/null 2>&1; then
+            ${pkgs.docker}/bin/docker load --input ${imageArchive} >/dev/null
+          fi
           exec ${pkgs.docker}/bin/docker run --rm --name hanix-outline \
-            --network=host --pull=missing --env-file "$1" \
-            --volume "$2:/var/lib/outline/data" ${image}
+            --network=host --pull=never --env-file "$1" \
+            --volume "$2:/var/lib/outline/data" ${imageTag}
         '';
       };
     in {
@@ -37,9 +47,9 @@
         port = 3000;
         readiness = "http";
         readinessPath = "/";
-        startupTimeout = 90;
+        startupTimeout = 180;
         shutdownTimeout = 45;
-        resources = { cpuShares = 300; memoryBytes = 1610612736; };
+        resources = { cpuShares = 200; memoryBytes = 1073741824; };
         dependencies = [ "postgresql" "redis" ];
         storage = [ "/srv/hanix/apps/outline" ];
       };
