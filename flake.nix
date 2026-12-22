@@ -42,15 +42,15 @@
         capabilities = { web = true; sso = true; storage = true; vip = true; };
         module = self.nixosModules.default;
         inherit package;
-        units = [ "outline.service" ];
+        units = [ "outline.service" "redis-outline.service" ];
         mainUnit = "outline.service";
         port = 3000;
         readiness = "http";
         readinessPath = "/";
         startupTimeout = 180;
         shutdownTimeout = 45;
-        resources = { cpuShares = 200; memoryBytes = 1073741824; };
-        dependencies = [ "postgresql" "redis" ];
+        resources = { cpuShares = 200; memoryBytes = 1342177280; };
+        dependencies = [ "postgresql" ];
         storage = [ "/srv/hanix/apps/outline" ];
       };
       checks.${system}.application = pkgs.runCommand "hanix-outline-application" { } ''

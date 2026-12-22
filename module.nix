@@ -2,6 +2,8 @@
 
 let
   settings = config.services.hanix.hanixapp.outline;
+  redisName = "redis-outline";
+  redisPath = "${settings.dataPath}/redis";
 in {
   options.services.hanix.hanixapp.outline = {
     package = lib.mkOption {
@@ -31,10 +33,25 @@ in {
     ];
     virtualisation.docker.enable = true;
     networking.firewall.allowedTCPPorts = [ 3000 ];
+    services.redis.servers.outline = {
+      enable = true;
+      bind = "127.0.0.1";
+      port = 6379;
+      appendOnly = true;
+      appendFsync = "everysec";
+      settings.dir = lib.mkForce redisPath;
+    };
+    systemd.tmpfiles.rules = [
+      "d ${redisPath} 0750 ${redisName} ${redisName} -"
+    ];
+    systemd.services.${redisName} = {
+      wantedBy = lib.mkForce [ ];
+      serviceConfig.ReadWritePaths = [ redisPath ];
+    };
     systemd.services.outline = {
       description = "Outline notes service managed by the HaNix scheduler";
-      after = [ "docker.service" "network-online.target" ];
-      requires = [ "docker.service" ];
+      after = [ "docker.service" "network-online.target" "${redisName}.service" ];
+      requires = [ "docker.service" "${redisName}.service" ];
       wants = [ "network-online.target" ];
       wantedBy = lib.mkForce [ ];
       serviceConfig = {
