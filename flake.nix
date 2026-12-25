@@ -45,7 +45,7 @@
         schemaVersion = 1;
         appId = "hanix.outline";
         instanceId = "outline";
-        version = "1.13.2";
+        version = "1.13.3";
         systems = [ system ];
         capabilities = { web = true; sso = true; storage = true; vip = true; };
         module = self.nixosModules.default;

@@ -18,6 +18,11 @@ in {
       type = lib.types.str;
       default = "/srv/hanix/apps/outline";
     };
+    databaseHost = lib.mkOption {
+      type = lib.types.str;
+      default = "127.0.0.1";
+      description = "Private PostgreSQL host used by the registered database dependency.";
+    };
   };
 
   config = lib.mkIf settings.enabled {
@@ -29,6 +34,10 @@ in {
       {
         assertion = builtins.elem settings.dataPath settings.storage;
         message = "Outline uploads require the declared fleet storage path";
+      }
+      {
+        assertion = settings.databaseHost != "";
+        message = "Outline requires a PostgreSQL host";
       }
     ];
     virtualisation.docker.enable = true;
