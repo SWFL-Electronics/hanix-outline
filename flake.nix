@@ -25,7 +25,7 @@
           fi
           runtimeEnv="$(${pkgs.coreutils}/bin/mktemp /run/hanix-outline.XXXXXX)"
           trap 'rm -f "$runtimeEnv"' EXIT
-          trap 'exit 143' TERM INT
+          trap 'exit 0' TERM INT
           sed -E "/^DATABASE_URL=/s#@[^/]+:5432/#@$3:5432/#" "$1" > "$runtimeEnv"
           chmod 0600 "$runtimeEnv"
           if ! ${pkgs.docker}/bin/docker image inspect ${imageTag} >/dev/null 2>&1; then
@@ -66,6 +66,7 @@
       checks.${system}.application = pkgs.runCommand "hanix-outline-application" { } ''
         test -x ${package}/bin/hanix-outline
         grep -Fq 'DATABASE_URL=/s#@[^/]+:5432/#@$3:5432/#' ${./flake.nix}
+        grep -Fq "trap 'exit 0' TERM INT" ${./flake.nix}
         grep -Fq -- '--env NODE_EXTRA_CA_CERTS=/tmp/hanix-ca-bundle.crt' ${./flake.nix}
         grep -Fq -- '--env REDIS_URL=redis://127.0.0.1:6380' ${./flake.nix}
         grep -Fq -- '/etc/ssl/certs/ca-certificates.crt:/tmp/hanix-ca-bundle.crt:ro' ${./flake.nix}
