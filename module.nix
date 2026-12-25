@@ -48,10 +48,10 @@ in {
       wantedBy = lib.mkForce [ ];
       requires = [ "srv-hanix-apps.mount" ];
       after = [ "srv-hanix-apps.mount" ];
+      unitConfig.RequiresMountsFor = [ redisPath ];
       serviceConfig = {
         PrivateUsers = lib.mkForce false;
         ReadWritePaths = [ redisPath ];
-        RequiresMountsFor = [ redisPath ];
       };
     };
     systemd.services.outline = {
