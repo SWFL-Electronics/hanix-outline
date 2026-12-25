@@ -27,6 +27,7 @@
           fi
           exec ${pkgs.docker}/bin/docker run --rm --name hanix-outline \
             --network=host --pull=never --env-file "$1" \
+            --user 31003:31003 \
             --volume "$2:/var/lib/outline/data" ${imageTag}
         '';
       };
