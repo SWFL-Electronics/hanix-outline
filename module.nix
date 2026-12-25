@@ -61,7 +61,7 @@ in {
       wants = [ "network-online.target" ];
       wantedBy = lib.mkForce [ ];
       serviceConfig = {
-        ExecStart = "${settings.package}/bin/hanix-outline ${settings.envFile} ${settings.dataPath}";
+        ExecStart = "${settings.package}/bin/hanix-outline ${settings.envFile} ${settings.dataPath} ${settings.databaseHost}";
         ExecStop = "-${pkgs.docker}/bin/docker stop --time 30 hanix-outline";
         Restart = "no";
         TimeoutStartSec = 100;
