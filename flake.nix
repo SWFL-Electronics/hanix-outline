@@ -53,7 +53,7 @@
         units = [ "outline.service" "redis-outline.service" ];
         mainUnit = "outline.service";
         port = 3000;
-        readiness = "http";
+        readiness = "tcp";
         readinessPath = "/";
         startupTimeout = 180;
         shutdownTimeout = 45;
