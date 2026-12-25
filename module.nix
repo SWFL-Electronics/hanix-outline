@@ -46,7 +46,13 @@ in {
     ];
     systemd.services.${redisName} = {
       wantedBy = lib.mkForce [ ];
-      serviceConfig.ReadWritePaths = [ redisPath ];
+      requires = [ "srv-hanix-apps.mount" ];
+      after = [ "srv-hanix-apps.mount" ];
+      serviceConfig = {
+        PrivateUsers = lib.mkForce false;
+        ReadWritePaths = [ redisPath ];
+        RequiresMountsFor = [ redisPath ];
+      };
     };
     systemd.services.outline = {
       description = "Outline notes service managed by the HaNix scheduler";
