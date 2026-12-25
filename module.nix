@@ -36,7 +36,7 @@ in {
     services.redis.servers.outline = {
       enable = true;
       bind = "127.0.0.1";
-      port = 6379;
+      port = 6380;
       appendOnly = true;
       appendFsync = "everysec";
       settings.dir = lib.mkForce redisPath;

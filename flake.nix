@@ -27,6 +27,7 @@
           fi
           exec ${pkgs.docker}/bin/docker run --rm --name hanix-outline \
             --network=host --pull=never --env-file "$1" \
+            --env REDIS_URL=redis://127.0.0.1:6380 \
             --user 31003:31003 \
             --volume "$2:/var/lib/outline/data" ${imageTag}
         '';
@@ -38,7 +39,7 @@
         schemaVersion = 1;
         appId = "hanix.outline";
         instanceId = "outline";
-        version = "1.13.0";
+        version = "1.13.1";
         systems = [ system ];
         capabilities = { web = true; sso = true; storage = true; vip = true; };
         module = self.nixosModules.default;
@@ -56,6 +57,7 @@
       };
       checks.${system}.application = pkgs.runCommand "hanix-outline-application" { } ''
         test -x ${package}/bin/hanix-outline
+        grep -Fq -- '--env REDIS_URL=redis://127.0.0.1:6380' ${./flake.nix}
         grep -q 'sha256:4583bb244dbb4464d8a632c75044d3b2f9fe44382b6a4b84d97995f473b823e4' ${./flake.nix}
         touch $out
       '';
