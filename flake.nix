@@ -36,7 +36,7 @@
             --env NODE_EXTRA_CA_CERTS=/tmp/hanix-ca-bundle.crt \
             --env REDIS_URL=redis://127.0.0.1:6380 \
             --user 31003:31003 \
-            --volume ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt:/tmp/hanix-ca-bundle.crt:ro \
+            --volume /etc/ssl/certs/ca-certificates.crt:/tmp/hanix-ca-bundle.crt:ro \
             --volume "$2:/var/lib/outline/data" ${imageTag}
         '';
       };
@@ -68,7 +68,7 @@
         grep -Fq 'DATABASE_URL=/s#@[^/]+:5432/#@$3:5432/#' ${./flake.nix}
         grep -Fq -- '--env NODE_EXTRA_CA_CERTS=/tmp/hanix-ca-bundle.crt' ${./flake.nix}
         grep -Fq -- '--env REDIS_URL=redis://127.0.0.1:6380' ${./flake.nix}
-        grep -Fq -- '/tmp/hanix-ca-bundle.crt:ro' ${./flake.nix}
+        grep -Fq -- '/etc/ssl/certs/ca-certificates.crt:/tmp/hanix-ca-bundle.crt:ro' ${./flake.nix}
         grep -q 'sha256:4583bb244dbb4464d8a632c75044d3b2f9fe44382b6a4b84d97995f473b823e4' ${./flake.nix}
         touch $out
       '';
